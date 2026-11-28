@@ -8,6 +8,13 @@ An unofficial, community-maintained one-click Cloudflare deployment template for
 This repository follows stable OpenConnector releases and packages them for Cloudflare Workers.
 It is not affiliated with or endorsed by OOMOL.
 
+Current pinned release: **v1.11.0** (`3d673b103d5c14b4ade6b8fc4802fcbdafe62091`).
+The Cloudflare catalog optimization is rebased onto the upstream Worker factory. Default
+deployments keep precomputed catalog metadata and lazy schemas; custom-provider Workers retain
+upstream's catalog loader. Review the [upgrade notes](https://github.com/oomol-lab/open-connector/releases/tag/v1.11.0)
+before migrating: `remove_bg` moves to Leonardo.Ai, SellerSprite moves to V2, and `ossinsight` is removed.
+Test with separate storage before applying production database migrations.
+
 ## What the deployment creates
 
 Clicking the button asks Cloudflare to:
@@ -51,10 +58,9 @@ The included GitHub Actions workflow checks the latest stable upstream Release e
 If validation fails, no commit is pushed and the currently deployed version keeps running.
 Code-only updates do not delete D1 data, R2 objects, custom domains, or Worker secrets.
 
-The sync also reserves headroom below Cloudflare Free plan hard limits. It stops before updating
-`main` if the Worker gzip size exceeds 2.7 MiB, an individual static asset exceeds 23 MiB, or the
-build contains more than 18,000 static assets. The workflow log identifies the exceeded guard so a
-release that has outgrown the Free plan is not deployed automatically.
+The sync checks the configured build-size guards before updating `main`: at most 64 MiB of
+uncompressed Worker code, 24.75 MiB per static asset, and 18,000 static assets. These checks do not
+prove that startup time, request CPU, or total account usage fits the Free plan.
 
 The workflow intentionally restores upstream application files on every release. Keep deployment
 customizations in Cloudflare settings or in separate branches; custom changes to tracked
@@ -120,8 +126,10 @@ manually; see the
 - Cloudflare Deploy Button documentation:
   [Deploy to Cloudflare buttons](https://developers.cloudflare.com/workers/platform/deploy-buttons/)
 
-OpenConnector is licensed under the Apache License, Version 2.0. The upstream license and notices
-are preserved in [LICENSE.txt](LICENSE.txt) and [NOTICE.md](NOTICE.md).
+This release uses the **OpenConnector License**, not unmodified Apache-2.0. It restricts providing
+hosted or managed connector services to third parties without OOMOL authorization. Review the
+preserved [license](LICENSE.txt), [Apache-2.0 text](LICENSE-APACHE-2.0.txt), and [notices](NOTICE.md).
+This template is intended for users deploying in their own accounts.
 
 ---
 
@@ -129,6 +137,11 @@ are preserved in [LICENSE.txt](LICENSE.txt) and [NOTICE.md](NOTICE.md).
 
 这是 [oomol-lab/open-connector](https://github.com/oomol-lab/open-connector) 的非官方
 Cloudflare 一键部署模板，由社区维护，并非 OOMOL 官方项目。
+
+当前锁定 **v1.11.0**。升级前请检查上游迁移说明：`remove_bg` 迁移到 Leonardo.Ai，
+SellerSprite 改用 V2，`ossinsight` 已移除；先在独立数据库的测试环境验证。
+此版本使用附加限制的 **OpenConnector License**，不是纯 Apache-2.0；未经 OOMOL 授权，
+不得向第三方提供许可中限制的托管连接器服务。
 
 点击上方按钮后，Cloudflare 会在你的 GitHub 或 GitLab 账户中创建一个独立的新仓库，
 自动创建并绑定 D1 和 R2，要求填写管理员 Token 与加密密钥，然后完成数据库迁移、前端
@@ -138,9 +151,9 @@ Cloudflare 一键部署模板，由社区维护，并非 OOMOL 官方项目。
 部署。仓库内置的 GitHub Actions 会在北京时间每天凌晨 04:02 检查上游正式 Release；
 只有在完整验证通过后才更新 `main`。代码更新不会删除 D1、R2、域名或 Worker Secrets。
 
-同步流程还会预留 Cloudflare 免费计划的安全余量：Worker gzip 超过 2.7 MiB、单个静态
-资源超过 23 MiB，或者静态资源超过 18,000 个时停止更新 `main`，避免自动部署已经不再
-适合免费计划的上游版本。
+同步流程会检查构建体积：Worker 未压缩体积超过 64 MiB、单个静态资源超过 24.75 MiB，
+或者静态资源超过 18,000 个时停止更新 `main`。通过这些检查不代表启动耗时、请求 CPU
+或账户总用量一定符合免费额度。
 
 必须妥善保存并使用两个不同的随机值：
 
